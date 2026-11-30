@@ -1,0 +1,23 @@
+# Decisões de Projeto Unidade II
+
+## 1. Por que a base é abstrata?
+A classe EnsaioLaboratorial modela a essência genérica de um ensaio analítico, possuindo como operações puramente virtuais avaliarConformidade(), gerarParecerTecnico() e getTipoEnsaio(). Essas operações não fazem sentido na base porque cada categoria de análise laboratorial possui critérios físico-químicos, microbiológicos ou sensoriais completamente distintos (como limites percentuais de umidade vs contagem de colônias bacterianas vs tempo de cozimento). Se tivessem um corpo padrão na base (por exemplo, retornando true ou texto vazio), ocorreria risco de aprovação silenciosa indevida de lotes contaminados ou fora de especificação caso uma nova classe derivada esquecesse de sobrescrever os métodos, violando o princípio fundamental da segurança e confiabilidade do controle de qualidade
+
+## 2. Por que cada herança é da forma que é?
+- **Herança Pública (EnsaioUmidade e EnsaioCozimento derivando de EnsaioLaboratorial):** Representa a relação semântica estrita de especialização "é-um", permitindo que qualquer rotina do laboratório trate ensaios de umidade e cozimento como instâncias polimórficas de ensaios laboratoriais substituíveis
+- **Herança Múltipla Pública (EnsaioMicrobiologico derivando de EnsaioLaboratorial e IAuditavel):** O ensaio microbiológico "é-um" ensaio laboratorial e, ao mesmo tempo, "cumpre o contrato" de ser auditável segundo normas regulatórias de vigilância sanitária. A herança múltipla é limpa e segura porque IAuditavel é uma interface puramente abstrata sem atributos de estado, eliminando problemas de duplicação de dados
+- **Herança Privada (HistoricoLote derivando privadamente de `std::vector<std::unique_ptr<EnsaioLaboratorial>>`):** Modela a relação "é-implementado-em-termos-de". O histórico do lote contém ensaios ordenados cronologicamente, mas não deve se comportar como um vetor arbitrário perante clientes externos. Foram deixadas de expor operações perigosas para integridade de auditoria, como insert() e emplace() no meio da coleção (ninguém deve inserir retroativamente ensaios passados), bem como pop_back(), erase() e clear() (registros laboratoriais são imutáveis e auditáveis, não podendo ser descartados ou apagados livremente). Expos apenas consulta segura (size, empty, cbegin, cend) via using
+
+## 3. Quem é dono de quê?
+A posse de cada ensaio laboratorial é exclusiva e explícita no sistema de tipos através de ponteiros inteligentes únicos `std::unique_ptr<EnsaioLaboratorial>`. O contêiner de armazenamento (std::vector ou HistoricoLote) assume a posse total de cada objeto alocado no heap, sendo responsável por sua destruição automática quando o contêiner sai de escopo ou é limpo. Nenhum operador new ou delete manual é empregado no projeto, todos os objetos dinâmicos são criados exclusivamente por meio de std::make_unique. Funções clientes que apenas inspecionam ensaios recebem referências constantes (const EnsaioLaboratorial&), assegurando transferência de acesso sem transferência indevida de posses
+
+## 4. Por que cada operador é membro ou livre?
+- **operator<< (Função Livre):** O operando a esquerda do operador de inserção em fluxo é um fluxo de saída (std::ostream&), que pertence à biblioteca padrão e não pode receber novos métodos membros na sua classe. Por isso, a sobrecarga precisa obrigatoriamente ser uma função livre que recebe a referência para std::ostream à esquerda e const EnsaioLaboratorial& à direita
+- **operator+= (Função Membro):** O operando a esquerda é a própria instância de EnsaioUmidade, cujo estado interno é alterado diretamente com a incorporação de uma nova réplica analítica de pesagem (recalculando a média acumulada e o número de réplicas). Por alterar o objeto invocador e refletir semântica idêntica aos operadores de atribuição compostos nativos, deve ser um método membro e devolver uma referência para si mesmo (*this).
+
+---
+
+## Registro de Uso de LLM
+- **Assistente utilizado:** Google Gemini
+- **Finalidade:** Apoio na estruturação inicial das pastas e diretórios, avaliação e adaptação do tema original da Unidade I para atender aos requisitos, auxílio na criação do Makefile e CMakeLists.txt, conferência e diagnóstico de erros de compilação, além de sugestões para formatação e estilo de código.
+- **O que o assistente errou:** Na estruturação inicial das pastas e cabeçalhos, o assistente gerou nomes de diretórios e namespaces divergentes do nome exato do projeto (qc_macarrao e posteriormente em minúsculas lab_qa_u2, em vez do padrão do repositório LAB_QA_U2) fiz a correção manual nos caminhos de inclusão e configurações de build
