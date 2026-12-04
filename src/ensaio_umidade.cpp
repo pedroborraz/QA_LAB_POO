@@ -5,22 +5,12 @@
 
 namespace LAB_QA_U2 {
 
-int EnsaioUmidade::instanciasVivas = 0;
-int EnsaioUmidade::instanciasCriadas = 0;
-
 EnsaioUmidade::EnsaioUmidade(std::string lote, std::string responsavel,
                              double umidadePercentual, double limiteMaximo)
     : EnsaioLaboratorial(std::move(lote), std::move(responsavel)),
       percentualUmidade(umidadePercentual),
       limiteMaximoPermitido(limiteMaximo),
-      quantidadeReplicas(1) {
-    ++instanciasVivas;
-    ++instanciasCriadas;
-}
-
-EnsaioUmidade::~EnsaioUmidade() {
-    --instanciasVivas;
-}
+      quantidadeReplicas(1) {}
 
 bool EnsaioUmidade::avaliarConformidade() const {
     return percentualUmidade <= limiteMaximoPermitido;
@@ -55,14 +45,6 @@ EnsaioUmidade& EnsaioUmidade::operator+=(double novaMedicao) {
     ++quantidadeReplicas;
     percentualUmidade = somaTotal / static_cast<double>(quantidadeReplicas);
     return *this;
-}
-
-int EnsaioUmidade::getVivos() {
-    return instanciasVivas;
-}
-
-int EnsaioUmidade::getCriados() {
-    return instanciasCriadas;
 }
 
 } // namespace LAB_QA_U2

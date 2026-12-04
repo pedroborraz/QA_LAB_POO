@@ -27,7 +27,7 @@ add_library(LAB_QA_U2
     src/ensaio_umidade.cpp
     src/ensaio_microbiologico.cpp
     src/ensaio_cozimento.cpp
-    src/historico_lote.cpp
+    src/erros.cpp
 )
 
 target_include_directories(LAB_QA_U2 PUBLIC

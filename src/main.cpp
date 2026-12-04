@@ -73,8 +73,70 @@ int main() {
               << EnsaioUmidade::getVivos()
               << std::endl;
 
-    // ultima linha exigida
-    std::cout << "vivos=" << EnsaioUmidade::getVivos() << std::endl;
+    std::cout << std::endl;
+
+    // secao 4 templates
+    std::cout << "=== 4. os templates ===" << std::endl;
+    {
+        HistoricoLote historicoEnsaios;
+        historicoEnsaios.adicionar(std::make_unique<EnsaioUmidade>(
+            "LT-MAC-2026-03", "Dra. Ana Silva", 12.0, 13.0));
+        historicoEnsaios.adicionar(std::make_unique<EnsaioCozimento>(
+            "LT-MAC-2026-04", "Eng. Carlos Lima", 9.0, 4.2));
+
+        Historico<std::string> historicoOcorrencias;
+        historicoOcorrencias.adicionar("Calibracao da estufa conferida antes da batelada");
+        historicoOcorrencias.adicionar("Amostra do lote LT-MAC-2026-03 lacrada");
+
+        std::cout << "  HistoricoLote[0]: " << historicoEnsaios.descreverRegistro(0) << std::endl;
+        std::cout << "  Historico<string>[0]: " << historicoOcorrencias.descreverRegistro(0) << std::endl;
+        std::cout << "  CRTP EnsaioUmidade   -> vivos=" << EnsaioUmidade::vivos
+                  << " criados=" << EnsaioUmidade::criados << std::endl;
+        std::cout << "  CRTP EnsaioCozimento -> vivos=" << EnsaioCozimento::vivos
+                  << " criados=" << EnsaioCozimento::criados << std::endl;
+    }
+
+    std::cout << std::endl;
+
+    // secao 5 erros
+    std::cout << "=== 5. os erros ===" << std::endl;
+    {
+        // variant com enum class com uma entrada boa e tres recusadas
+        const std::string_view entradas[] = {"12.4", "", "-2.5", "115.0"};
+        for (std::string_view entrada : entradas) {
+            auto res = interpretarTeorUmidade(entrada);
+            if (std::holds_alternative<double>(res)) {
+                std::cout << "  interpretar('" << entrada << "') -> valido: "
+                          << std::get<double>(res) << "%" << std::endl;
+            } else {
+                std::cout << "  interpretar('" << entrada << "') -> recusado: "
+                          << descrever(std::get<MotivoRecusaAmostra>(res)) << std::endl;
+            }
+        }
+
+        // optional onde ausencia e resposta esperada
+        Historico<std::string> ocorrencias;
+        ocorrencias.adicionar("Lote LT-01 liberado");
+        auto achado = ocorrencias.buscarIndice("LT-99");
+        std::cout << "  buscarIndice('LT-99'): "
+                  << (achado.has_value() ? std::to_string(*achado) : std::string("nullopt"))
+                  << std::endl;
+
+        // par de promessas com a mesma entrada ruim
+        const std::string_view entradaRuim = "-5.0";
+        auto resp = interpretarTeorUmidade(entradaRuim);
+        std::cout << "  par('" << entradaRuim << "') interpretar -> "
+                  << descrever(std::get<MotivoRecusaAmostra>(resp)) << std::endl;
+        try {
+            (void)exigirTeorUmidade(entradaRuim);
+        } catch (const ErroParametroInvalido& e) {
+            std::cout << "  par('" << entradaRuim << "') exigir      -> excecao: "
+                      << e.what() << std::endl;
+        }
+    }
+
+    // ultima linha exigida somando os contadores crtp por tipo
+    std::cout << "vivos=" << (EnsaioUmidade::vivos + EnsaioCozimento::vivos) << std::endl;
 
     return 0;
 }
