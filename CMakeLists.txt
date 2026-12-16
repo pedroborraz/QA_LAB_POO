@@ -50,3 +50,25 @@ target_link_libraries(programa_demonstracao PRIVATE
 target_compile_options(programa_demonstracao PRIVATE
     ${PORTAO_AVISOS}
 )
+
+option(BUILD_GUI "Construir interface grafica Qt" ON)
+
+if(BUILD_GUI)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    set(CMAKE_AUTOMOC ON)
+
+    add_executable(programa_gui
+        src/gui/main_gui.cpp
+        src/gui/janela_principal.cpp
+        src/gui/janela_principal.hpp
+    )
+
+    target_link_libraries(programa_gui PRIVATE
+        LAB_QA_U2
+        Qt6::Widgets
+    )
+
+    target_compile_options(programa_gui PRIVATE
+        ${PORTAO_AVISOS}
+    )
+endif()

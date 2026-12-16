@@ -1,30 +1,48 @@
 # Sistema de Controle de Qualidade de Macarrão Acabado (LAB_QA_U2)
 
-Este projeto implementa um sistema de controle de qualidade para um laboratório de alimentos focado em macarrão acabado, dando continuidade ao trabalho prático da Unidade I. O sistema organiza e padroniza a execução de ensaios laboratoriais essenciais para a liberação de lotes de produção, cobrindo ensaios físico-químicos (umidade), análises microbiológicas (contagem de coliformes e detecção de Salmonella) e testes tecnológicos de cocção.
+Sistema de controle de qualidade para um laboratório de macarrão, continuação do trabalho da Unidade I. Ele registra três tipos de ensaio: umidade, microbiológico (coliformes e Salmonella) e cozimento.
 
-A arquitetura foi desenvolvida em C++17 aplicando conceitos de orientação a objetos e programação genérica: uma classe base abstrata para o contrato comum das análises laboratoriais, uma interface pura para conformidade regulatória e auditoria, classes concretas com herança simples e herança múltipla, herança privada de um contêiner padrão em template (Historico<T>) para proteger o histórico contra alterações indevidas, contagem de instâncias por tipo via CRTP (ContadorInstancias<T>), tratamento explícito de falhas com exceções de domínio, std::optional e std::variant, além de gerenciamento de memória com std::unique_ptr (sem new ou delete manuais)
+O código é C++17. Usa classe base abstrata, interface, herança simples e múltipla, um histórico genérico (`Historico<T>`) com herança privada de `std::vector`, contagem de instâncias com CRTP e erros tratados com exceções, `std::optional` e `std::variant`. Os objetos de domínio pertencem a `std::unique_ptr`; na GUI, os widgets pertencem à árvore de objetos do Qt.
+
+O núcleo (`include/` e os `.cpp` de `src/`, menos o `main.cpp`) não conhece o Qt. Há dois front-ends sobre ele: o terminal (`src/main.cpp`) e a janela Qt (`src/gui/`).
 
 ## Como compilar e rodar
 
 ```bash
 make          # Configura e compila o projeto
-make roda     # Compila e executa o programa de demonstração
-make verifica # Executa sob o portão de avisos (-Werror) e valida a saída vivos=0
+make roda     # Compila e executa o programa do terminal
+make verifica # Compila, executa e confere se a última linha é vivos=0
 make limpa    # Remove a pasta de compilação (build/)
 ```
 
+`BUILD_GUI` vem ligada por padrão e precisa do Qt 6 Widgets. Para escolher:
+
+```bash
+# Com GUI
+cmake -S . -B build -DBUILD_GUI=ON
+cmake --build build
+
+# Sem GUI; o Qt não é procurado
+cmake -S . -B build_sem_gui -DBUILD_GUI=OFF
+cmake --build build_sem_gui
+```
+
+Com a GUI ligada saem dois executáveis, `programa_demonstracao` (terminal) e `programa_gui`. Desligada, sai só o do terminal. Para abrir a janela: `./build/programa_gui`.
+
 ## Classes e componentes do projeto
 
-| Classe | Papel no domínio | Forma de herança |
+| Classe | Papel | Herança |
 | :--- | :--- | :--- |
 | EnsaioLaboratorial | Base abstrata para análises laboratoriais | Nenhuma (classe base abstrata) |
-| IAuditavel | Interface pura para rastreabilidade e auditoria (ISO) | Nenhuma (interface pura) |
+| IAuditavel | Interface pura de rastreabilidade e auditoria | Implementada por EnsaioMicrobiologico, ApresentacaoTerminal e JanelaPrincipal |
 | EnsaioUmidade | Ensaio físico-químico de teor de umidade | Pública de EnsaioLaboratorial e ContadorInstancias<EnsaioUmidade> (CRTP) |
 | EnsaioMicrobiologico | Ensaio microbiológico de patógenos com auditoria | Múltipla pública de EnsaioLaboratorial e IAuditavel |
 | EnsaioCozimento | Ensaio tecnológico de tempo de cocção e perda de sólidos | Pública de EnsaioLaboratorial e ContadorInstancias<EnsaioCozimento> (CRTP) |
-| Historico<T> / HistoricoLote | Registro cronológico e protegido de registros do lote | Privada de std::vector<T> |
+| Historico<T> / HistoricoLote | Registros do lote em ordem, sem remoção | Privada de std::vector<T> |
 | ContadorInstancias<T> | Contador genérico de instâncias vivas e criadas por tipo | Base CRTP (construtores e destrutor protegidos) |
 | ErroLaboratorio | Raiz da hierarquia de exceções do domínio | Pública de std::runtime_error |
+| ApresentacaoTerminal | Implementa IAuditavel no terminal | Pública de IAuditavel |
+| JanelaPrincipal | Janela Qt | Pública de QWidget e IAuditavel, nessa ordem |
 
 ## Saída de make roda
 
@@ -45,6 +63,8 @@ make limpa    # Remove a pasta de compilação (build/)
 === 4. os templates ===
   HistoricoLote[0]: [Ensaio Fisico-Quimico de Umidade] Lote: LT-MAC-2026-03 | Responsavel: Dra. Ana Silva | Situacao: CONFORME | Detalhes: Teor de umidade medido em 12.00% (limite max: 13.00% | replicas: 1)
   Historico<string>[0]: Calibracao da estufa conferida antes da batelada
+  Terminal: 2 ensaios
+  ISO_17025: ATENDIDA
   CRTP EnsaioUmidade   -> vivos=1 criados=6
   CRTP EnsaioCozimento -> vivos=1 criados=2
 

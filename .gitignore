@@ -1,3 +1,4 @@
 build/
+/build_sem_gui/
 .cache/
 compile_commands.json
