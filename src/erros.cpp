@@ -1,5 +1,7 @@
 #include "LAB_QA_U2/erros.hpp"
-#include <cstdlib>
+#include <algorithm>
+#include <charconv>
+#include <cmath>
 #include <string>
 
 namespace LAB_QA_U2 {
@@ -23,11 +25,17 @@ std::variant<double, MotivoRecusaAmostra> interpretarTeorUmidade(std::string_vie
         return MotivoRecusaAmostra::LoteVazio;
     }
 
+    // aceita 12,4 e 12.4
     std::string texto(entrada);
-    char* fim = nullptr;
-    double valor = std::strtod(texto.c_str(), &fim);
+    std::replace(texto.begin(), texto.end(), ',', '.');
 
-    if (fim == texto.c_str() || *fim != '\0') {
+    // o strtod recusava 12.4 na GUI por causa do locale pt_BR
+    double valor = 0.0;
+    const char* inicio = texto.data();
+    const char* fim = inicio + texto.size();
+    auto resultado = std::from_chars(inicio, fim, valor);
+
+    if (resultado.ec != std::errc() || resultado.ptr != fim || !std::isfinite(valor)) {
         return MotivoRecusaAmostra::FormatoInvalido;
     }
     if (valor < 0.0) {

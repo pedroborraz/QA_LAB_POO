@@ -1,5 +1,5 @@
 #include "LAB_QA_U2/ensaio_laboratorial.hpp"
-#include <iostream>
+#include <ostream>
 #include <utility>
 
 namespace LAB_QA_U2 {

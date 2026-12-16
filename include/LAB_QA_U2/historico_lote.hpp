@@ -13,10 +13,10 @@
 
 namespace LAB_QA_U2 {
 
-// template de classe inteiramente definido no cabecalho
+// registros do lote em ordem: da para adicionar e consultar, nao apagar
 template <typename T>
 class Historico : private std::vector<T> {
-    // restricoes na definicao do template com razao de dominio
+    // o historico precisa ser dono do que guarda
     static_assert(!std::is_reference_v<T>,
                   "Historico<T> nao aceita tipos por referencia: o registro do lote deve deter posse ou copia propria do dado, sem depender de referencia externa.");
     static_assert(std::is_move_constructible_v<T>,
@@ -32,7 +32,7 @@ public:
     Historico(Historico&&) noexcept = default;
     Historico& operator=(Historico&&) noexcept = default;
 
-    // reexposicao seletiva apenas de metodos de consulta
+    // so os metodos de consulta do vector ficam publicos
     using std::vector<T>::size;
     using std::vector<T>::empty;
     using std::vector<T>::cbegin;
@@ -55,7 +55,7 @@ public:
         return (*this)[indice];
     }
 
-    // decisao em tempo de compilacao com if constexpr
+    // o if constexpr escolhe o ramo conforme o T
     std::string descreverRegistro(std::size_t indice) const {
         const T& item = obter(indice);
         if constexpr (std::is_same_v<T, std::unique_ptr<EnsaioLaboratorial>>) {
@@ -65,7 +65,7 @@ public:
         }
     }
 
-    // busca por chave onde ausencia e resposta esperada
+    // nullopt quando nao encontra
     std::optional<std::size_t> buscarIndice(const std::string& chave) const {
         for (std::size_t i = 0; i < this->size(); ++i) {
             if constexpr (std::is_same_v<T, std::unique_ptr<EnsaioLaboratorial>>) {
@@ -81,7 +81,7 @@ public:
         return std::nullopt;
     }
 
-    // operacao especifica para o historico de ensaios
+    // so faz sentido para o historico de ensaios
     bool todosAprovados() const {
         if constexpr (std::is_same_v<T, std::unique_ptr<EnsaioLaboratorial>>) {
             for (const auto& ensaio : *this) {

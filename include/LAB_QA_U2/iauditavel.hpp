@@ -5,7 +5,7 @@
 
 namespace LAB_QA_U2 {
 
-// interface pura apenas com funcoes puramente virtuais sem dados membros
+// interface para o que pode ser auditado
 class IAuditavel {
 public:
     virtual ~IAuditavel() = default;

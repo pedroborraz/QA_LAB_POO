@@ -6,7 +6,6 @@
 
 namespace LAB_QA_U2 {
 
-// classe concreta derivada de ensaio laboratorial marcada como final
 class EnsaioUmidade final : public EnsaioLaboratorial,
                             public ContadorInstancias<EnsaioUmidade> {
 private:
@@ -19,7 +18,6 @@ public:
                   double umidadePercentual, double limiteMaximo = 13.0);
     ~EnsaioUmidade() override = default;
 
-    // sobrescritas com override
     bool avaliarConformidade() const override;
     std::string gerarParecerTecnico() const override;
     std::string getTipoEnsaio() const override;
@@ -28,7 +26,7 @@ public:
     double getLimiteMaximoPermitido() const;
     int getQuantidadeReplicas() const;
 
-    // operador membro que altera o objeto da esquerda e retorna referencia
+    // soma uma replica e recalcula a media
     EnsaioUmidade& operator+=(double novaMedicao);
 };
 

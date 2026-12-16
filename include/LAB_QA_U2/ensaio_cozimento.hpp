@@ -6,7 +6,6 @@
 
 namespace LAB_QA_U2 {
 
-// terceira classe concreta para fechar os tres tipos polimorficos
 class EnsaioCozimento final : public EnsaioLaboratorial,
                               public ContadorInstancias<EnsaioCozimento> {
 private:

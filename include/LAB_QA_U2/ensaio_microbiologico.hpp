@@ -6,7 +6,6 @@
 
 namespace LAB_QA_U2 {
 
-// classe concreta final com heranca multipla
 class EnsaioMicrobiologico final : public EnsaioLaboratorial, public IAuditavel {
 private:
     int contagemColiformesUFC;
@@ -19,12 +18,12 @@ public:
                          std::string seloAuditoria);
     ~EnsaioMicrobiologico() override = default;
 
-    // sobrescritas de ensaio laboratorial
+    // de EnsaioLaboratorial
     bool avaliarConformidade() const override;
     std::string gerarParecerTecnico() const override;
     std::string getTipoEnsaio() const override;
 
-    // sobrescritas da interface iauditavel
+    // de IAuditavel
     std::string obterRegistroRastreabilidade() const override;
     bool atendeRequisitosNorma(const std::string& normaRegulamentar) const override;
 

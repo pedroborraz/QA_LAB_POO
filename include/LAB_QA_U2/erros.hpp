@@ -9,7 +9,7 @@
 
 namespace LAB_QA_U2 {
 
-// motivos tipados de recusa de amostra no dominio do laboratorio
+// motivos para recusar uma amostra
 enum class MotivoRecusaAmostra {
     LoteVazio,
     UmidadeNegativa,
@@ -19,14 +19,14 @@ enum class MotivoRecusaAmostra {
 
 std::string_view descrever(MotivoRecusaAmostra motivo);
 
-// raiz da hierarquia de excecoes do laboratorio
+// base das excecoes do projeto
 class ErroLaboratorio : public std::runtime_error {
 public:
     explicit ErroLaboratorio(const std::string& mensagem)
         : std::runtime_error(mensagem) {}
 };
 
-// folha de conteudo quando o dado existe mas nao serve para o ensaio
+// o valor informado nao serve para o ensaio
 class ErroParametroInvalido : public ErroLaboratorio {
 private:
     MotivoRecusaAmostra motivoRecusa;
@@ -43,7 +43,7 @@ public:
     }
 };
 
-// folha de indisponibilidade quando nao e possivel acessar o registro
+// o indice pedido nao existe no historico
 class ErroLoteIndisponivel : public ErroLaboratorio {
 private:
     std::size_t indiceSolicitado;
@@ -59,7 +59,7 @@ public:
     }
 };
 
-// par de promessas sobre a mesma validacao de teor de umidade
+// interpretar devolve o motivo da recusa, exigir lanca excecao
 std::variant<double, MotivoRecusaAmostra> interpretarTeorUmidade(std::string_view entrada);
 double exigirTeorUmidade(std::string_view entrada);
 

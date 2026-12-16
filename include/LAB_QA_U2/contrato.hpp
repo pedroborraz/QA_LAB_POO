@@ -14,7 +14,7 @@
 
 namespace LAB_QA_U2 {
 
-// o contrato em tempo de compilacao apenas com static assert
+// se alguma regra daqui for quebrada o projeto nao compila
 
 // a base e abstrata
 static_assert(std::is_abstract_v<EnsaioLaboratorial>,
@@ -24,17 +24,17 @@ static_assert(std::is_abstract_v<EnsaioLaboratorial>,
 static_assert(std::has_virtual_destructor_v<EnsaioLaboratorial>,
               "Contrato violado: EnsaioLaboratorial deve possuir destrutor virtual.");
 
-// a base nao e copiavel por valor
+// a base nao pode ser copiada
 static_assert(!std::is_copy_constructible_v<EnsaioLaboratorial> &&
               !std::is_copy_assignable_v<EnsaioLaboratorial>,
               "Contrato violado: EnsaioLaboratorial nao deve permitir copia por valor.");
 
-// a interface pura nao tem dados membros
+// IAuditavel nao tem atributos, so o ponteiro da vtable
 static_assert(std::is_abstract_v<IAuditavel> &&
               sizeof(IAuditavel) == sizeof(void*),
               "Contrato violado: IAuditavel deve ser interface pura sem nenhum dado membro.");
 
-// as classes concretas nao sao abstratas e sao declaradas final
+// classes concretas e final
 static_assert(!std::is_abstract_v<EnsaioUmidade> && std::is_final_v<EnsaioUmidade>,
               "Contrato violado: EnsaioUmidade deve ser concreta e final.");
 
@@ -48,7 +48,7 @@ static_assert(!std::is_abstract_v<EnsaioCozimento> && std::is_final_v<EnsaioCozi
 static_assert(std::is_convertible_v<EnsaioUmidade*, EnsaioLaboratorial*>,
               "Contrato violado: EnsaioUmidade deve herdar publicamente de EnsaioLaboratorial.");
 
-// a classe de heranca multipla deriva publicamente das duas bases
+// heranca multipla: converte para as duas bases
 static_assert(std::is_base_of_v<EnsaioLaboratorial, EnsaioMicrobiologico> &&
               std::is_convertible_v<EnsaioMicrobiologico*, EnsaioLaboratorial*>,
               "Contrato violado: EnsaioMicrobiologico deve derivar publicamente de EnsaioLaboratorial.");
@@ -57,7 +57,7 @@ static_assert(std::is_base_of_v<IAuditavel, EnsaioMicrobiologico> &&
               std::is_convertible_v<EnsaioMicrobiologico*, IAuditavel*>,
               "Contrato violado: EnsaioMicrobiologico deve derivar publicamente de IAuditavel.");
 
-// a classe com heranca privada deriva do conteiner mas nao converte para ele
+// heranca privada: deriva do vector mas nao converte para ele
 using ContainerBase = std::vector<std::unique_ptr<EnsaioLaboratorial>>;
 
 static_assert(std::is_base_of_v<ContainerBase, HistoricoLote>,

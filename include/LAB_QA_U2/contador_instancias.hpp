@@ -3,7 +3,7 @@
 
 namespace LAB_QA_U2 {
 
-// base crtp para contagem de instancias vivas e criadas por tipo concreto
+// conta os objetos de cada tipo T separadamente (CRTP)
 template <typename T>
 class ContadorInstancias {
 public:
